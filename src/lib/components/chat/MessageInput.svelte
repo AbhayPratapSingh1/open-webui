@@ -104,6 +104,7 @@
 	import Expand from '../icons/Expand.svelte';
 	import QueuedMessageItem from './MessageInput/QueuedMessageItem.svelte';
 	import TaskList from './Messages/ResponseMessage/TaskList.svelte';
+	import ReportTypeDropdown from './ReportTypeDropdown.svelte';
 
 	const i18n = getContext('i18n');
 
@@ -2218,5 +2219,15 @@
 				</div>
 			</div>
 		</div>
+	</div>
+	<div class="flex justify-center items-center gap-3">
+		<button
+			type="button"
+			class="flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+		>
+			Deep Research
+		</button>
+
+		<ReportTypeDropdown reversed={!!history?.currentId} />
 	</div>
 {/if}
