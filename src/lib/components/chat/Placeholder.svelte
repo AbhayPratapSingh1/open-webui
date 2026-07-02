@@ -3,8 +3,8 @@
 	import { marked } from 'marked';
 	import DOMPurify from 'dompurify';
 
-	import { onMount, getContext, tick, createEventDispatcher } from 'svelte';
-	import { blur, fade } from 'svelte/transition';
+	import { getContext, tick, createEventDispatcher } from 'svelte';
+	import { fade } from 'svelte/transition';
 
 	const dispatch = createEventDispatcher();
 
@@ -29,6 +29,7 @@
 	import MessageInput from './MessageInput.svelte';
 	import FolderPlaceholder from './Placeholder/FolderPlaceholder.svelte';
 	import FolderTitle from './Placeholder/FolderTitle.svelte';
+	import ReportTypeDropdown from './ReportTypeDropdown.svelte';
 
 	const i18n = getContext('i18n');
 
@@ -83,6 +84,8 @@
 
 	// True when the current user does NOT own this folder (hide management menus)
 	$: folderNotOwned = $selectedFolder != null && $selectedFolder.user_id !== $user?.id;
+
+
 </script>
 
 <div class="m-auto w-full max-w-6xl px-2 @2xl:px-20 translate-y-6 py-24 text-center">
@@ -253,6 +256,16 @@
 				{/if}
 			</div>
 		</div>
+	</div>
+	<div class="flex justify-center items-center gap-3">
+		<button
+			type="button"
+			class="flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+		>
+			Deep Research
+		</button>
+
+		<ReportTypeDropdown />
 	</div>
 
 	{#if $selectedFolder}
