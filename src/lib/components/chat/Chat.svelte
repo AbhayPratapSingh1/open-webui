@@ -12,7 +12,7 @@
 
 	import { get, type Unsubscriber, type Writable } from 'svelte/store';
 	import type { i18n as i18nType } from 'i18next';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { IS_NEAR_TOP_THRESH_HOLD, WEBUI_BASE_URL } from '$lib/constants';
 	import equal from 'fast-deep-equal';
 
 	import {
@@ -116,6 +116,8 @@
 	import Tooltip from '../common/Tooltip.svelte';
 	import Sidebar from '../icons/Sidebar.svelte';
 	import Image from '../common/Image.svelte';
+	import ScrollDown from '../icons/ScrollDown.svelte';
+	import ScrollUp from '../icons/ScrollUp.svelte';
 
 	export let chatIdProp = '';
 
@@ -3237,6 +3239,25 @@
 						}}
 					/>
 
+					<div class="relative">
+						{#if !isNearTop}
+							<div
+								class=" absolute top-12 left-0 right-0 flex justify-center z-30 pointer-events-none"
+							>
+								 <button
+								class=" bg-white border border-gray-100 dark:border-none dark:bg-white/20 p-1.5 rounded-full pointer-events-auto"
+								on:click={() => {
+									autoScroll = true;
+									scrollToTop();
+									}}
+									>
+									<ScrollUp />
+									</button> 
+							</div>
+						{/if}
+					</div>
+					
+
 					<div id="chat-pane" class="flex flex-col flex-auto z-10 w-full @container overflow-auto">
 						{#if ($settings?.landingPageMode === 'chat' && !$selectedFolder) || createMessagesList(history, history.currentId).length > 0}
 							<div
@@ -3247,7 +3268,7 @@
 									autoScroll =
 										messagesContainerElement.scrollHeight - messagesContainerElement.scrollTop <=
 										messagesContainerElement.clientHeight + 5;
-									isNearTop = messagesContainerElement.scrollTop <= 100;
+									isNearTop = messagesContainerElement.scrollTop <= IS_NEAR_TOP_THRESH_HOLD;
 								}}
 							>
 								<div class=" h-full w-full flex flex-col">
