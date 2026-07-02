@@ -105,6 +105,18 @@
 	import QueuedMessageItem from './MessageInput/QueuedMessageItem.svelte';
 	import TaskList from './Messages/ResponseMessage/TaskList.svelte';
 	import ReportTypeDropdown from './ReportTypeDropdown.svelte';
+	import DataSourceDropdown from './DataSourceDropdown.svelte';
+
+	let selectedDataSources = [];
+	const dataSourceOptions = [
+		{ id: 'clinical_trials', label: 'Clinical Trials', description: 'FDA clinical trial data' },
+		{ id: 'research_papers', label: 'Research Papers', description: 'PubMed & journal articles' },
+		{ id: 'real_world_data', label: 'Real World Data', description: 'EHR and claims data' },
+		{ id: 'regulatory_docs', label: 'Regulatory Docs', description: 'FDA submission documents' }
+	];
+	function validateDataSources(selected) {
+		return selected.length <= 2;
+	}
 
 	const i18n = getContext('i18n');
 
@@ -2229,5 +2241,11 @@
 		</button>
 
 		<ReportTypeDropdown reversed={!!history?.currentId} />
+		<DataSourceDropdown
+			sources={dataSourceOptions}
+			bind:selected={selectedDataSources}
+			isValid={validateDataSources}
+			reversed={!!history?.currentId}
+		/>
 	</div>
 {/if}
