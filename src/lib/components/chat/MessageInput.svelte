@@ -118,6 +118,13 @@
 		return selected.length <= 2;
 	}
 
+	let selectedReportOption = 'summary';
+	const reportTypeOptions = [
+		{ heading: 'Summary', description: 'Brief overview of the key points', type: 'summary' },
+		{ heading: 'Detailed', description: 'In-depth analysis with full context', type: 'detailed' },
+		{ heading: 'Executive', description: 'High-level report for stakeholders', type: 'executive' }
+	];
+
 	const i18n = getContext('i18n');
 
 	export let onUpload: Function = (e) => {};
@@ -2240,7 +2247,11 @@
 			Deep Research
 		</button>
 
-		<ReportTypeDropdown reversed={!!history?.currentId} />
+		<ReportTypeDropdown
+			options={reportTypeOptions}
+			bind:selected={selectedReportOption}
+			reversed={!!history?.currentId}
+		/>
 		<DataSourceDropdown
 			sources={dataSourceOptions}
 			bind:selected={selectedDataSources}
