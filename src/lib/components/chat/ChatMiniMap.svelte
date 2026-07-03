@@ -1,8 +1,10 @@
 <script>
 	export let showUserMessage = false;
 	export let scrollToMessage = () => {};
+	export let showMessage = () => {};
 	export let userMessages = [];
 	export let currentVisibleMessageId = '';
+
 </script>
 
 <div
@@ -14,7 +16,7 @@
 		showUserMessage = false;
 	}}
 	class="fixed right-4 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-2 z-50 group"
->
+>   
 	{#if showUserMessage}
 		<div
 			class="absolute right-full -mr-6 top-1/2 -translate-y-1/2
@@ -25,13 +27,14 @@
 				<button
 					on:click={() => {
 						showUserMessage = false;
+                        showMessage(message, false);  
 						scrollToMessage(message.id);
 					}}
 					class="p-3 text-sm text-gray-700 dark:text-gray-200
-																border-gray-100 dark:border-gray-800 last:border-0
-																w-full hover:bg-gray-100 dark:hover:bg-gray-800
-																rounded-md
-																{message.id === currentVisibleMessageId ? 'bg-gray-50 dark:bg-gray-800' : ''}"
+                        border-gray-100 dark:border-gray-800 last:border-0
+                        w-full hover:bg-gray-100 dark:hover:bg-gray-800
+                        rounded-md
+                        {message.id === currentVisibleMessageId ? 'bg-gray-50 dark:bg-gray-800' : ''}"
 				>
 					<p class="truncate text-left">{message.content}</p>
 				</button>

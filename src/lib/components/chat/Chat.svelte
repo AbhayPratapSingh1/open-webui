@@ -1722,6 +1722,7 @@
 	};
 
 	const scrollToMessage = async (messageId: string) => {
+		history = history;
 		await messagesRef?.scrollToMessage(messageId);
 	};
 
@@ -3310,6 +3311,7 @@
 										bind:userMessages={userMessages}
 										bind:currentVisibleMessageId={currentVisibleMessageId}
 										scrollToMessage={scrollToMessage}
+										showMessage={showMessage}
 
 										/>
 										
