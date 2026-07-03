@@ -152,6 +152,13 @@
 		}
 	};
 
+	export const scrollToMessage = async (messageId: string) => {
+		messagesCount = null;
+		buildMessages();
+		await tick();
+		document.getElementById(`message-${messageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+
 	export const scrollToTop = async () => {
 		messagesCount = null;
 		buildMessages();

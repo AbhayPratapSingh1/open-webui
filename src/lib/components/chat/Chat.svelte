@@ -116,6 +116,7 @@
 	import Tooltip from '../common/Tooltip.svelte';
 	import Sidebar from '../icons/Sidebar.svelte';
 	import Image from '../common/Image.svelte';
+	import ChatMiniMap from './ChatMiniMap.svelte';
 
 	export let chatIdProp = '';
 
@@ -214,6 +215,7 @@
 	let contextCompactionToastId = null;
 
 	let chat = null;
+	let userMessages = null;
 	let tags = [];
 
 	// Read-only when viewing someone else's chat (e.g. via shared folder access)
@@ -1605,7 +1607,6 @@
 
 			if (chatContent) {
 				console.log(chatContent);
-
 				selectedModels =
 					(chatContent?.models ?? undefined) !== undefined
 						? chatContent.models
@@ -1718,6 +1719,10 @@
 
 	const scrollToTop = async () => {
 		await messagesRef?.scrollToTop();
+	};
+
+	const scrollToMessage = async (messageId: string) => {
+		await messagesRef?.scrollToMessage(messageId);
 	};
 
 	let scrollRAF = null;
@@ -3079,6 +3084,35 @@
 			toast.error(`${error}`);
 		}
 	};
+
+	let currentVisibleMessageId = '';
+	let showUserMessage = false;
+	$: if (history) {
+		userMessages = Object.values(history.messages).filter((each) => each.role === 'user');
+	}
+
+	const onChatScroll = () => {
+		autoScroll =
+			messagesContainerElement.scrollHeight - messagesContainerElement.scrollTop <=
+			messagesContainerElement.clientHeight + 5;
+		isNearTop = messagesContainerElement.scrollTop <= 100;
+		let closestId = null;
+		let closestDist = Infinity;
+		const viewCenter = window.innerHeight / 2;
+
+		for (const msg of userMessages ?? []) {
+			const el = document.getElementById(`message-${msg.id}`);
+			if (!el) continue;
+			const rect = el.getBoundingClientRect();
+			const elCenter = rect.top + rect.height / 2;
+			const dist = Math.abs(elCenter - viewCenter);
+			if (dist < closestDist) {
+				closestDist = dist;
+				closestId = msg.id;
+			}
+		}
+		currentVisibleMessageId = closestId;
+	};
 </script>
 
 <svelte:head>
@@ -3243,12 +3277,7 @@
 								class=" pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden"
 								id="messages-container"
 								bind:this={messagesContainerElement}
-								on:scroll={(e) => {
-									autoScroll =
-										messagesContainerElement.scrollHeight - messagesContainerElement.scrollTop <=
-										messagesContainerElement.clientHeight + 5;
-									isNearTop = messagesContainerElement.scrollTop <= 100;
-								}}
+								on:scroll={onChatScroll}
 							>
 								<div class=" h-full w-full flex flex-col">
 									<Messages
@@ -3275,6 +3304,16 @@
 										bottomPadding={files.length > 0}
 										{onSelect}
 									/>
+									{#if userMessages && userMessages.length > 3}
+										<ChatMiniMap
+										bind:showUserMessage={showUserMessage}
+										bind:userMessages={userMessages}
+										bind:currentVisibleMessageId={currentVisibleMessageId}
+										scrollToMessage={scrollToMessage}
+
+										/>
+										
+									{/if}
 								</div>
 							</div>
 
