@@ -115,14 +115,23 @@
 		{ id: 'regulatory_docs', label: 'Regulatory Docs', description: 'FDA submission documents' }
 	];
 	function validateDataSources(selected) {
+		if (deepResearchEnabled) {
+			deepResearchEnabled = false;
+			return true;
+		}
 		return selected.length <= 2;
 	}
 
+	let deepResearchEnabled = false;
 	let selectedReportOption = 'summary';
+	$: selectedDataSourceLabels = selectedDataSources.map(
+		(id) => dataSourceOptions.find((o) => o.id === id)?.label ?? id
+	);
+	$: selectedReportLabel = reportTypeOptions.find((o) => o.id === selectedReportOption)?.label ?? selectedReportOption;
 	const reportTypeOptions = [
-		{ heading: 'Summary', description: 'Brief overview of the key points', type: 'summary' },
-		{ heading: 'Detailed', description: 'In-depth analysis with full context', type: 'detailed' },
-		{ heading: 'Executive', description: 'High-level report for stakeholders', type: 'executive' }
+		{ id: 'summary', label: 'Summary', description: 'Brief overview of the key points' },
+		{ id: 'detailed', label: 'Detailed', description: 'In-depth analysis with full context' },
+		{ id: 'executive', label: 'Executive', description: 'High-level report for stakeholders' }
 	];
 
 	const i18n = getContext('i18n');
@@ -130,6 +139,7 @@
 	export let onUpload: Function = (e) => {};
 	export let onChange: Function = () => {};
 	export let onWebSearchToggle: Function = () => {};
+	export let onDeepResearchToggle: Function = (enabled) => {};
 
 	export let createMessagePair: Function;
 	export let stopResponse: Function;
@@ -185,6 +195,7 @@
 	let selectedValvesType = 'tool'; // 'tool' or 'function'
 	let selectedValvesItemId = null;
 	let integrationsMenuCloseOnOutsideClick = true;
+	let isDeepSearchOn = false;
 
 	$: if (!showValvesModal) {
 		integrationsMenuCloseOnOutsideClick = true;
@@ -1385,6 +1396,30 @@
 								: ' border-gray-100/30 dark:border-gray-850/30 hover:border-gray-200 focus-within:border-gray-100 hover:dark:border-gray-800 focus-within:dark:border-gray-800'}  transition px-1 bg-white/5 dark:bg-gray-500/5 backdrop-blur-sm dark:text-gray-100"
 							dir={$settings?.chatDirection ?? 'auto'}
 						>
+							<div class="px-3 pt-2 flex flex-wrap gap-2">
+								{#if selectedReportOption}
+									<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">{selectedReportLabel}</button>
+								{/if}
+
+								{#if selectedReportOption && deepResearchEnabled}
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
+								{/if}
+
+								{#if deepResearchEnabled}
+									<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">Deep Research</button>
+								{/if}
+
+								{#if selectedReportOption && selectedDataSources.length > 0}
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
+								{/if}
+
+								{#if selectedDataSources.length > 0}
+									{#each selectedDataSourceLabels as label}
+										<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">{label}</button>
+									{/each}
+								{/if}
+							</div>
+
 							{#if atSelectedModel !== undefined}
 								<div class="px-3 pt-3 text-left w-full flex flex-col z-10">
 									<div class="flex items-center justify-between w-full">
@@ -1512,8 +1547,8 @@
 									class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
 										? atSelectedModel !== undefined
-											? 'pt-1.5'
-											: 'pt-2.5'
+											? 'pt-0.5'
+											: 'pt-1'
 										: ''}"
 									id="chat-input-container"
 								>
@@ -2239,14 +2274,22 @@
 			</div>
 		</div>
 	</div>
-	<div class="flex justify-center items-center gap-3">
+	<div class="flex justify-left items-center gap-3 mb-5">
 		<button
 			type="button"
-			class="flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+			class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border transition focus:outline-hidden cursor-pointer {deepResearchEnabled
+				? 'border-blue-500 bg-blue-50 text-blue-600 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
+				: 'border-gray-300 dark:border-gray-600 bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}"
+			on:click={() => {
+				deepResearchEnabled = !deepResearchEnabled;
+				if (deepResearchEnabled) {
+					selectedDataSources = [];
+				}
+				onDeepResearchToggle(deepResearchEnabled);
+			}}
 		>
 			Deep Research
 		</button>
-
 		<ReportTypeDropdown
 			options={reportTypeOptions}
 			bind:selected={selectedReportOption}

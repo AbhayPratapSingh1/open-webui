@@ -21,7 +21,7 @@
 <Dropdown bind:show align="start" sideOffset={-38}>
 	<button
 		type="button"
-		class="flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+		class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border border-gray-300 dark:border-gray-600 transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
 	>
 		Data Source
 		{#if show}
@@ -33,7 +33,7 @@
 
 	<div slot="content">
 		<div
-			class="min-w-56 max-w-72 rounded-2xl px-1 py-1 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850 dark:text-white shadow-lg"
+			class="min-w-60 max-w-80 rounded-2xl px-2 py-2 space-y-1 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850 dark:text-white shadow-lg"
 		>
 			{#if reversed}
 				{#each sources as source}
