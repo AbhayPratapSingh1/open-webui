@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
+	import ChevronUp from '$lib/components/icons/ChevronUp.svelte';
 
 	export let reversed = false;
 	export let options = [];
@@ -14,6 +16,11 @@
 		class="flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
 	>
 		Report Type
+		{#if showReportDropDown}
+			<ChevronUp className="size-3.5 shrink-0" />
+		{:else}
+			<ChevronDown className="size-3.5 shrink-0" />
+		{/if}
 	</button>
 
 	<div slot="content">
@@ -44,19 +51,21 @@
 						</div>
 					</button>
 				{/each}
-				<div
-					class="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-800 cursor-pointer"
-					on:click={() => (showReportDropDown = false)}
-				>
-					<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
-				</div>
-			{:else}
-				<div
-					class="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-gray-800 cursor-pointer"
-					on:click={() => (showReportDropDown = false)}
-				>
-					<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
-				</div>
+			<div
+				class="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-800 cursor-pointer"
+				on:click={() => (showReportDropDown = false)}
+			>
+				<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
+				<ChevronUp className="size-3.5 shrink-0 text-gray-900 dark:text-gray-100" />
+			</div>
+		{:else}
+			<div
+				class="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-gray-800 cursor-pointer"
+				on:click={() => (showReportDropDown = false)}
+			>
+				<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
+				<ChevronUp className="size-3.5 shrink-0 text-gray-900 dark:text-gray-100" />
+			</div>
 				{#each options as option}
 					<button
 						type="button"
