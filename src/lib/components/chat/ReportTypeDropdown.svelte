@@ -7,16 +7,16 @@
 	export let options = [];
 	export let selected = '';
 
-	let showReportDropDown = false;
+	export let show = false;
 </script>
 
-<Dropdown bind:show={showReportDropDown} align="start" sideOffset={-38}>
+<Dropdown bind:show align="start" sideOffset={-38}>
 	<button
 		type="button"
 		class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border border-gray-300 dark:border-gray-600 transition focus:outline-hidden cursor-pointer bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
 	>
 		Report Type
-		{#if showReportDropDown}
+		{#if show}
 			<ChevronUp className="size-3.5 shrink-0" />
 		{:else}
 			<ChevronDown className="size-3.5 shrink-0" />
@@ -25,7 +25,7 @@
 
 	<div slot="content">
 		<div
-			class="min-w-60 max-w-80 rounded-2xl px-2 py-2 space-y-1 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850 dark:text-white shadow-lg"
+			class="w-80 rounded-2xl px-2 py-2 space-y-1 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850 dark:text-white shadow-lg"
 		>
 			{#if reversed}
 				{#each options as option}
@@ -37,7 +37,7 @@
 							: 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}"
 						on:click={() => {
 							selected = option.id;
-							showReportDropDown = false;
+							show = false;
 						}}
 					>
 						<div class="flex items-center gap-2 flex-1 min-w-0">
@@ -65,7 +65,7 @@
 				{/each}
 			<div
 				class="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-800 cursor-pointer"
-				on:click={() => (showReportDropDown = false)}
+				on:click={() => (show = false)}
 			>
 				<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
 				<ChevronUp className="size-3.5 shrink-0 text-gray-900 dark:text-gray-100" />
@@ -73,7 +73,7 @@
 		{:else}
 			<div
 				class="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-gray-800 cursor-pointer"
-				on:click={() => (showReportDropDown = false)}
+				on:click={() => (show = false)}
 			>
 				<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Report Type</span>
 				<ChevronUp className="size-3.5 shrink-0 text-gray-900 dark:text-gray-100" />
@@ -87,7 +87,7 @@
 							: 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}"
 						on:click={() => {
 							selected = option.id;
-							showReportDropDown = false;
+							show = false;
 						}}
 					>
 						<div class="flex items-center gap-2 flex-1 min-w-0">

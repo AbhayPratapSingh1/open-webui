@@ -107,31 +107,36 @@
 	import ReportTypeDropdown from './ReportTypeDropdown.svelte';
 	import DataSourceDropdown from './DataSourceDropdown.svelte';
 
-	let selectedDataSources = [];
+	let selectedDataSources = ['data_mart'];
 	const dataSourceOptions = [
-		{ id: 'clinical_trials', label: 'Clinical Trials', description: 'FDA clinical trial data' },
-		{ id: 'research_papers', label: 'Research Papers', description: 'PubMed & journal articles' },
-		{ id: 'real_world_data', label: 'Real World Data', description: 'EHR and claims data' },
-		{ id: 'regulatory_docs', label: 'Regulatory Docs', description: 'FDA submission documents' }
+		{ id: 'claude', label: 'Claude', description: 'Anthropic Claude integration', isNew: false },
+		{ id: 'data_mart', label: 'Data Mart', description: 'Central data repository', isNew: true },
+		{ id: 'sharepoint', label: 'SharePoint', description: 'Microsoft SharePoint documents', isNew: false }
 	];
 	function validateDataSources(selected) {
 		if (deepResearchEnabled) {
 			deepResearchEnabled = false;
 			return true;
 		}
-		return selected.length <= 2;
+		return true;
 	}
 
 	let deepResearchEnabled = false;
-	let selectedReportOption = 'summary';
+	let selectedReportOption = 'report';
+	let showReportTypeDropdown = false;
+	let showDataSourceDropdown = false;
 	$: selectedDataSourceLabels = selectedDataSources.map(
-		(id) => dataSourceOptions.find((o) => o.id === id)?.label ?? id
+		(id) => {
+			const source = dataSourceOptions.find((o) => o.id === id);
+			return source ? (source.isNew ? `${source.label} (new)` : source.label) : id;
+		}
 	);
-	$: selectedReportLabel = reportTypeOptions.find((o) => o.id === selectedReportOption)?.label ?? selectedReportOption;
+	$: selectedReportLabel =
+		reportTypeOptions.find((o) => o.id === selectedReportOption)?.label ?? selectedReportOption;
 	const reportTypeOptions = [
-		{ id: 'summary', label: 'Summary', description: 'Brief overview of the key points' },
-		{ id: 'detailed', label: 'Detailed', description: 'In-depth analysis with full context' },
-		{ id: 'executive', label: 'Executive', description: 'High-level report for stakeholders' }
+		{ id: 'brief', label: 'Brief', description: 'Concise summary of key points' },
+		{ id: 'report', label: 'Report', description: 'Comprehensive detailed report' },
+		{ id: 'explainer', label: 'Explainer', description: 'In-depth explanation with context' }
 	];
 
 	const i18n = getContext('i18n');
@@ -1397,25 +1402,38 @@
 							dir={$settings?.chatDirection ?? 'auto'}
 						>
 							<div class="px-3 pt-2 flex flex-wrap gap-2">
+								<!-- <div class="w-28 flex gap-2"> -->
+
+									{#if deepResearchEnabled}
+									<button
+										class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+										on:click={() => {
+											deepResearchEnabled = !deepResearchEnabled;
+											onDeepResearchToggle(deepResearchEnabled);
+											if (!deepResearchEnabled) selectedDataSources = [];
+										}}
+										>Deep Research</button
+									>
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" ></div>
+									{/if}
+									
+								<!-- </div> -->
 								{#if selectedReportOption}
-									<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">{selectedReportLabel}</button>
-								{/if}
-
-								{#if selectedReportOption && deepResearchEnabled}
-									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
-								{/if}
-
-								{#if deepResearchEnabled}
-									<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">Deep Research</button>
-								{/if}
-
-								{#if selectedReportOption && selectedDataSources.length > 0}
-									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
+									<button
+										class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+										on:click|stopPropagation={() => showReportTypeDropdown = !showReportTypeDropdown}
+										>{selectedReportLabel}</button
+									>
 								{/if}
 
 								{#if selectedDataSources.length > 0}
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
 									{#each selectedDataSourceLabels as label}
-										<button class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300">{label}</button>
+										<button
+											class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+											on:click|stopPropagation={() => showDataSourceDropdown = !showDataSourceDropdown}
+											>{label}</button
+										>
 									{/each}
 								{/if}
 							</div>
@@ -2223,7 +2241,7 @@
 												</Tooltip>
 											</div>
 										{:else}
-											<div class=" flex items-center">
+											<div class="flex items-center pb-3">
 												<Tooltip
 													content={uploadPending
 														? $i18n.t('Waiting for upload...')
@@ -2274,32 +2292,37 @@
 			</div>
 		</div>
 	</div>
-	<div class="flex justify-left items-center gap-3 mb-5">
-		<button
-			type="button"
-			class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border transition focus:outline-hidden cursor-pointer {deepResearchEnabled
-				? 'border-blue-500 bg-blue-50 text-blue-600 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
-				: 'border-gray-300 dark:border-gray-600 bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}"
-			on:click={() => {
-				deepResearchEnabled = !deepResearchEnabled;
-				if (deepResearchEnabled) {
-					selectedDataSources = [];
-				}
-				onDeepResearchToggle(deepResearchEnabled);
-			}}
-		>
-			Deep Research
-		</button>
-		<ReportTypeDropdown
-			options={reportTypeOptions}
-			bind:selected={selectedReportOption}
-			reversed={!!history?.currentId}
-		/>
-		<DataSourceDropdown
-			sources={dataSourceOptions}
-			bind:selected={selectedDataSources}
-			isValid={validateDataSources}
-			reversed={!!history?.currentId}
-		/>
+	<div class="max-w-6xl mx-auto px-2.5 mb-10">
+		<div class="flex justify-left items-center gap-3 mb-3">
+			<button
+				type="button"
+				class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border transition focus:outline-hidden cursor-pointer {deepResearchEnabled
+					? 'border-blue-500 bg-blue-50 text-blue-600 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
+					: 'border-gray-300 dark:border-gray-600 bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}"
+				on:click={() => {
+					deepResearchEnabled = !deepResearchEnabled;
+					if (deepResearchEnabled) {
+						selectedDataSources = [];
+					}
+					onDeepResearchToggle(deepResearchEnabled);
+				}}
+			>
+				Deep Research
+			</button>
+			<div class="w-px h-5 bg-gray-300 dark:bg-gray-600"></div>
+			<ReportTypeDropdown
+				options={reportTypeOptions}
+				bind:selected={selectedReportOption}
+				bind:show={showReportTypeDropdown}
+				reversed={!!history?.currentId}
+			/>
+			<DataSourceDropdown
+				sources={dataSourceOptions}
+				bind:selected={selectedDataSources}
+				bind:show={showDataSourceDropdown}
+				isValid={validateDataSources}
+				reversed={!!history?.currentId}
+			/>
+		</div>
 	</div>
 {/if}
