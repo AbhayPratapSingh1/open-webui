@@ -97,6 +97,7 @@
 
 	import CommandSuggestionList from './MessageInput/CommandSuggestionList.svelte';
 	import Knobs from '../icons/Knobs.svelte';
+	import Database from '../icons/Database.svelte';
 	import ValvesModal from '../workspace/common/ValvesModal.svelte';
 	import Note from '../icons/Note.svelte';
 	import { goto } from '$app/navigation';
@@ -104,8 +105,7 @@
 	import Expand from '../icons/Expand.svelte';
 	import QueuedMessageItem from './MessageInput/QueuedMessageItem.svelte';
 	import TaskList from './Messages/ResponseMessage/TaskList.svelte';
-	import ReportTypeDropdown from './ReportTypeDropdown.svelte';
-	import DataSourceDropdown from './DataSourceDropdown.svelte';
+	import SelectableDropdown from './SelectableDropdown.svelte';
 
 	let selectedDataSources = ['data_mart'];
 	const dataSourceOptions = [
@@ -1405,14 +1405,17 @@
 								<!-- <div class="w-28 flex gap-2"> -->
 
 									{#if deepResearchEnabled}
-									<button
-										class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
-										on:click={() => {
+									<div
+										class="inline-flex gap-2 items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+										
+										>
+										<span>Deep Research</span>
+										<button on:click={() => {
 											deepResearchEnabled = !deepResearchEnabled;
 											onDeepResearchToggle(deepResearchEnabled);
 											if (!deepResearchEnabled) selectedDataSources = [];
-										}}
-										>Deep Research</button
+										}}>x</button>
+										</div
 									>
 									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" ></div>
 									{/if}
@@ -2310,18 +2313,29 @@
 				Deep Research
 			</button>
 			<div class="w-px h-5 bg-gray-300 dark:bg-gray-600"></div>
-			<ReportTypeDropdown
-				options={reportTypeOptions}
-				bind:selected={selectedReportOption}
+			<SelectableDropdown
+				title="Report Type"
+				items={reportTypeOptions}
+				selected={selectedReportOption}
+				isSelected={(id) => id === selectedReportOption}
+				onSelect={(id) => { selectedReportOption = id; showReportTypeDropdown = false; }}
 				bind:show={showReportTypeDropdown}
 				reversed={!!history?.currentId}
 			/>
-			<DataSourceDropdown
-				sources={dataSourceOptions}
-				bind:selected={selectedDataSources}
+			<SelectableDropdown
+				title="Data Source"
+				items={dataSourceOptions}
+				selected={selectedDataSources}
+				isSelected={(id) => selectedDataSources.includes(id)}
+				onSelect={(id) => {
+					const next = selectedDataSources.includes(id)
+						? selectedDataSources.filter((s) => s !== id)
+						: [...selectedDataSources, id];
+					if (validateDataSources(next)) selectedDataSources = next;
+				}}
 				bind:show={showDataSourceDropdown}
-				isValid={validateDataSources}
 				reversed={!!history?.currentId}
+				icon={Database}
 			/>
 		</div>
 	</div>

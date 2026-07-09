@@ -33,7 +33,7 @@
 						type="button"
 						class="flex w-full items-center px-3 py-2 text-sm cursor-pointer rounded-xl transition {selected ===
 						option.id
-							? 'bg-gray-100 dark:bg-gray-700/50 font-semibold'
+							? 'border border-blue-200 dark:border-red-500 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400 font-semibold'
 							: 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}"
 						on:click={() => {
 							selected = option.id;
@@ -83,7 +83,7 @@
 						type="button"
 						class="flex w-full items-center px-3 py-2 text-sm cursor-pointer rounded-xl transition {selected ===
 						option.id
-							? 'bg-gray-100 dark:bg-gray-700/50 font-semibold'
+							? 'border border-blue-200 dark:border-red-500 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400 font-semibold'
 							: 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}"
 						on:click={() => {
 							selected = option.id;
