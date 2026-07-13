@@ -27,6 +27,7 @@ from open_webui.models.chats import (
     ChatTitleIdResponse,
     ChatUsageStatsListResponse,
     MessageStats,
+    MetaForm,
 )
 from open_webui.models.folders import Folders
 from open_webui.models.shared_chats import SharedChatResponse, SharedChats
@@ -1967,3 +1968,36 @@ async def delete_tag_by_id_and_tag_name(
         return await Tags.get_tags_by_ids_and_user_id(tags, user.id, db=db)
     else:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=ERROR_MESSAGES.NOT_FOUND)
+
+
+
+
+
+@router.post('/{id}/meta', response_model=ChatResponse | None)
+async def update_chat_meta_by_id(
+    request: Request,
+    id: str,
+    form_data: MetaForm,
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    chat = await Chats.get_chat_by_id_and_user_id(id, user.id, db=db)
+    if chat:
+        updated_meta = {**chat.meta, **form_data.meta}
+
+        chat = await Chats.update_chat_meta_data_by_id(id, updated_meta, db=db)
+        
+        await publish_event(
+            request,
+            EVENTS.CHAT_UPDATED,
+            actor=user,
+            subject_id=id,
+            data={'title': chat.title},
+        )
+        return ChatResponse(**chat.model_dump())
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+        )
+

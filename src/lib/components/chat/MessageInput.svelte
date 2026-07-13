@@ -107,7 +107,7 @@
 	import TaskList from './Messages/ResponseMessage/TaskList.svelte';
 	import SelectableDropdown from './SelectableDropdown.svelte';
 
-	let selectedDataSources = ['data_mart'];
+	export let selectedDataSources = ['data_mart'];
 	const dataSourceOptions = [
 		{ id: 'claude', label: 'Claude', description: 'Anthropic Claude integration', isNew: false },
 		{ id: 'data_mart', label: 'Data Mart', description: 'Central data repository', isNew: true },
@@ -121,11 +121,11 @@
 		return true;
 	}
 
-	let deepResearchEnabled = false;
-	let selectedReportOption = 'report';
+	export let deepResearchEnabled = false;
+	export let selectedReportOption = 'report';
 	let showReportTypeDropdown = false;
 	let showDataSourceDropdown = false;
-	$: selectedDataSourceLabels = selectedDataSources.map(
+	$: selectedDataSourceLabels = selectedDataSources?.map(
 		(id) => {
 			const source = dataSourceOptions.find((o) => o.id === id);
 			return source ? (source.isNew ? `${source.label} (new)` : source.label) : id;
@@ -144,7 +144,6 @@
 	export let onUpload: Function = (e) => {};
 	export let onChange: Function = () => {};
 	export let onWebSearchToggle: Function = () => {};
-	export let onDeepResearchToggle: Function = (enabled) => {};
 
 	export let createMessagePair: Function;
 	export let stopResponse: Function;
@@ -1350,9 +1349,9 @@
 								await tick();
 								document.getElementById('chat-input')?.focus();
 
-								if ($settings?.speechAutoSend ?? false) {
-									dispatch('submit', prompt);
-								}
+							if ($settings?.speechAutoSend ?? false) {
+								dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+							}
 							}}
 						/>
 					</div>
@@ -1360,7 +1359,7 @@
 						class="w-full flex flex-col gap-1.5 {recording ? 'hidden' : ''}"
 						on:submit|preventDefault={() => {
 							// check if selectedModels support image input
-							dispatch('submit', prompt);
+							dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
 						}}
 					>
 						<button
@@ -1412,7 +1411,6 @@
 										<span>Deep Research</span>
 										<button on:click={() => {
 											deepResearchEnabled = !deepResearchEnabled;
-											onDeepResearchToggle(deepResearchEnabled);
 											if (!deepResearchEnabled) selectedDataSources = [];
 										}}>x</button>
 										</div
@@ -1698,9 +1696,9 @@
 
 																if (enterPressed) {
 																	e.preventDefault();
-																	if (prompt !== '' || files.length > 0) {
-																		dispatch('submit', prompt);
-																	}
+															if (prompt !== '' || files.length > 0) {
+																dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+															}
 																}
 															}
 														}
@@ -2300,32 +2298,31 @@
 			<button
 				type="button"
 				class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border transition focus:outline-hidden cursor-pointer {deepResearchEnabled
-					? 'border-blue-500 bg-blue-50 text-blue-600 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400'
-					: 'border-gray-300 dark:border-gray-600 bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}"
+					? 'deep-research-button-enabled'
+					: 'deep-research-button-disabled'}"
 				on:click={() => {
 					deepResearchEnabled = !deepResearchEnabled;
 					if (deepResearchEnabled) {
 						selectedDataSources = [];
 					}
-					onDeepResearchToggle(deepResearchEnabled);
 				}}
 			>
 				Deep Research
 			</button>
 			<div class="w-px h-5 bg-gray-300 dark:bg-gray-600"></div>
 			<SelectableDropdown
-				title="Report Type"
+				buttonLabel="Report Type"
 				items={reportTypeOptions}
-				selected={selectedReportOption}
+				selectedValue={selectedReportOption}
 				isSelected={(id) => id === selectedReportOption}
 				onSelect={(id) => { selectedReportOption = id; showReportTypeDropdown = false; }}
-				bind:show={showReportTypeDropdown}
+				bind:isOpen={showReportTypeDropdown}
 				reversed={!!history?.currentId}
 			/>
 			<SelectableDropdown
-				title="Data Source"
+				buttonLabel="Data Source"
 				items={dataSourceOptions}
-				selected={selectedDataSources}
+				selectedValue={selectedDataSources}
 				isSelected={(id) => selectedDataSources.includes(id)}
 				onSelect={(id) => {
 					const next = selectedDataSources.includes(id)
@@ -2333,7 +2330,7 @@
 						: [...selectedDataSources, id];
 					if (validateDataSources(next)) selectedDataSources = next;
 				}}
-				bind:show={showDataSourceDropdown}
+				bind:isOpen={showDataSourceDropdown}
 				reversed={!!history?.currentId}
 				icon={Database}
 			/>

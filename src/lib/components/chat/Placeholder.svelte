@@ -64,6 +64,9 @@
 	export let toolServers = [];
 
 	export let dragged = false;
+	export let selectedDataSources = ['data_mart'];
+	export let deepResearchEnabled = false;
+	export let selectedReportOption = 'report';
 
 	let models = [];
 	let selectedModelIdx = 0;
@@ -237,6 +240,9 @@
 						bind:atSelectedModel
 						bind:showCommands
 						bind:dragged
+						bind:selectedDataSources
+						bind:deepResearchEnabled
+						bind:selectedReportOption
 						{pendingOAuthTools}
 						{toolServers}
 						{stopResponse}
@@ -274,4 +280,5 @@
 			</div>
 		</div>
 	{/if}
+	
 </div>

@@ -1523,7 +1523,7 @@
 										setInputText(prompt);
 									} else {
 										// Submit the follow-up prompt directly
-										submitMessage(message?.id, prompt);
+										submitMessage(message?.id, {prompt});
 									}
 								}}
 							/>

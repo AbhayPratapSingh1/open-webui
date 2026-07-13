@@ -136,6 +136,9 @@ class ChatForm(BaseModel):
     chat: dict
     folder_id: str | None = None
 
+class MetaForm(BaseModel):
+    meta: dict
+
 
 class ChatImportForm(ChatForm):
     meta: dict | None = {}
@@ -475,6 +478,25 @@ class ChatTable:
 
                 await session.commit()
 
+                return ChatModel.model_validate(chat_item)
+        except Exception:
+            return
+        
+    async def update_chat_meta_data_by_id(
+        self,
+        id: str,
+        meta: dict,
+        db: AsyncSession | None = None,
+    ) -> ChatModel | None:
+        try:  # load the chat record for in-place mutation
+            async with get_async_db_context(db) as session:
+                chat_item = await session.get(Chat, id)
+                if chat_item is None:
+                    return None
+                
+                chat_item.meta = self._clean_null_bytes(meta);
+                
+                await session.commit()
                 return ChatModel.model_validate(chat_item)
         except Exception:
             return

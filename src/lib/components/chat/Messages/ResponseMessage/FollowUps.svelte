@@ -6,6 +6,8 @@
 
 	export let followUps: string[] = [];
 	export let onClick: (followUp: string) => void = () => {};
+	console.log({followUps});
+	
 </script>
 
 <div class="mt-4">
