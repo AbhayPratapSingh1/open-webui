@@ -57,6 +57,9 @@
 
 	export let onSelect = (e) => {};
 
+	export let selectedDataSources = ['data_mart'];
+	export let selectedReportOption = 'report';
+
 	export let messagesCount: number | null = 8;
 	let messagesLoading = false;
 
@@ -355,6 +358,8 @@
 					content: userPrompt,
 					...(files && { files: files }),
 					models: selectedModels,
+					dataSources: selectedDataSources,
+					reportType: selectedReportOption,
 					timestamp: Math.floor(Date.now() / 1000) // Unix epoch
 				};
 
@@ -376,6 +381,8 @@
 				// Edit user message
 				history.messages[messageId].content = content;
 				history.messages[messageId].files = files;
+				history.messages[messageId].dataSources = selectedDataSources;
+				history.messages[messageId].reportType = selectedReportOption;
 				await updateChat();
 			}
 		} else {

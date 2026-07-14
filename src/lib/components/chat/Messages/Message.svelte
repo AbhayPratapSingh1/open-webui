@@ -98,6 +98,7 @@
 				{readOnly}
 				{editCodeBlock}
 				{topPadding}
+				
 			/>
 		{:else}
 			{#key messageId}

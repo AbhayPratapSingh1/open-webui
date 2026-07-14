@@ -1191,6 +1191,43 @@ export const updateChatById = async (token: string, id: string, chat: object) =>
 	return res;
 };
 
+
+export const updateChatMetaById = async (token: string, id: string, meta: object, tabSessionId: string) => {
+	let error = null;
+
+	const res = await fetch(`${WEBUI_API_BASE_URL}/chats/${id}/meta`, {
+		method: 'POST',
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+			...(token && { authorization: `Bearer ${token}` })
+		},
+		body: JSON.stringify({
+			meta: meta,
+			tab_session_id:tabSessionId
+		})
+	})
+		.then(async (res) => {
+			if (!res.ok) throw await res.json();
+			return res.json();
+		})
+		.then((json) => {
+			return json;
+		})
+		.catch((err) => {
+			error = err;
+
+			console.error(err);
+			return null;
+		});
+
+	if (error) {
+		throw error;
+	}
+
+	return res;
+};
+
 export const deleteChatMessageById = async (token: string, id: string, messageId: string) => {
 	let error = null;
 

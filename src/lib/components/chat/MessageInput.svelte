@@ -97,6 +97,7 @@
 
 	import CommandSuggestionList from './MessageInput/CommandSuggestionList.svelte';
 	import Knobs from '../icons/Knobs.svelte';
+	import Database from '../icons/Database.svelte';
 	import ValvesModal from '../workspace/common/ValvesModal.svelte';
 	import Note from '../icons/Note.svelte';
 	import { goto } from '$app/navigation';
@@ -104,6 +105,39 @@
 	import Expand from '../icons/Expand.svelte';
 	import QueuedMessageItem from './MessageInput/QueuedMessageItem.svelte';
 	import TaskList from './Messages/ResponseMessage/TaskList.svelte';
+	import SelectableDropdown from './SelectableDropdown.svelte';
+
+	export let selectedDataSources = ['data_mart'];
+	const dataSourceOptions = [
+		{ id: 'claude', label: 'Claude', description: 'Anthropic Claude integration', isNew: false },
+		{ id: 'data_mart', label: 'Data Mart', description: 'Central data repository', isNew: true },
+		{ id: 'sharepoint', label: 'SharePoint', description: 'Microsoft SharePoint documents', isNew: false }
+	];
+	function validateDataSources(selected) {
+		if (deepResearchEnabled) {
+			deepResearchEnabled = false;
+			return true;
+		}
+		return true;
+	}
+
+	export let deepResearchEnabled = false;
+	export let selectedReportOption = 'report';
+	let showReportTypeDropdown = false;
+	let showDataSourceDropdown = false;
+	$: selectedDataSourceLabels = selectedDataSources?.map(
+		(id) => {
+			const source = dataSourceOptions.find((o) => o.id === id);
+			return source ? (source.isNew ? `${source.label} (new)` : source.label) : id;
+		}
+	);
+	$: selectedReportLabel =
+		reportTypeOptions.find((o) => o.id === selectedReportOption)?.label ?? selectedReportOption;
+	const reportTypeOptions = [
+		{ id: 'brief', label: 'Brief', description: 'Concise summary of key points' },
+		{ id: 'report', label: 'Report', description: 'Comprehensive detailed report' },
+		{ id: 'explainer', label: 'Explainer', description: 'In-depth explanation with context' }
+	];
 	import ScrollDown from '../icons/ScrollDown.svelte';
 
 	const i18n = getContext('i18n');
@@ -166,6 +200,7 @@
 	let selectedValvesType = 'tool'; // 'tool' or 'function'
 	let selectedValvesItemId = null;
 	let integrationsMenuCloseOnOutsideClick = true;
+	let isDeepSearchOn = false;
 
 	$: if (!showValvesModal) {
 		integrationsMenuCloseOnOutsideClick = true;
@@ -1304,9 +1339,9 @@
 								await tick();
 								document.getElementById('chat-input')?.focus();
 
-								if ($settings?.speechAutoSend ?? false) {
-									dispatch('submit', prompt);
-								}
+							if ($settings?.speechAutoSend ?? false) {
+								dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+							}
 							}}
 						/>
 					</div>
@@ -1314,7 +1349,7 @@
 						class="w-full flex flex-col gap-1.5 {recording ? 'hidden' : ''}"
 						on:submit|preventDefault={() => {
 							// check if selectedModels support image input
-							dispatch('submit', prompt);
+							dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
 						}}
 					>
 						<button
@@ -1355,6 +1390,47 @@
 								: ' border-gray-100/30 dark:border-gray-850/30 hover:border-gray-200 focus-within:border-gray-100 hover:dark:border-gray-800 focus-within:dark:border-gray-800'}  transition px-1 bg-white/5 dark:bg-gray-500/5 backdrop-blur-sm dark:text-gray-100"
 							dir={$settings?.chatDirection ?? 'auto'}
 						>
+							<div class="px-3 pt-2 flex flex-wrap gap-2">
+								<!-- <div class="w-28 flex gap-2"> -->
+
+									{#if deepResearchEnabled}
+									<div
+										class="inline-flex gap-2 items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+										
+										>
+										<span>Deep Research</span>
+										<button type="button" on:click={() => {
+											deepResearchEnabled = !deepResearchEnabled;
+											if (!deepResearchEnabled) selectedDataSources = [];
+										}}>x</button>
+										</div
+									>
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" ></div>
+									{/if}
+									
+								<!-- </div> -->
+								{#if selectedReportOption}
+									<button
+										type="button"
+										class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+										on:click|stopPropagation={() => showReportTypeDropdown = !showReportTypeDropdown}
+										>{selectedReportLabel}</button
+									>
+								{/if}
+
+								{#if selectedDataSources.length > 0}
+									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
+									{#each selectedDataSourceLabels as label}
+										<button
+											type="button"
+											class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
+											on:click|stopPropagation={() => showDataSourceDropdown = !showDataSourceDropdown}
+											>{label}</button
+										>
+									{/each}
+								{/if}
+							</div>
+
 							{#if atSelectedModel !== undefined}
 								<div class="px-3 pt-3 text-left w-full flex flex-col z-10">
 									<div class="flex items-center justify-between w-full">
@@ -1482,8 +1558,8 @@
 									class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
 										? atSelectedModel !== undefined
-											? 'pt-1.5'
-											: 'pt-2.5'
+											? 'pt-0.5'
+											: 'pt-1'
 										: ''}"
 									id="chat-input-container"
 								>
@@ -1612,9 +1688,9 @@
 
 																if (enterPressed) {
 																	e.preventDefault();
-																	if (prompt !== '' || files.length > 0) {
-																		dispatch('submit', prompt);
-																	}
+															if (prompt !== '' || files.length > 0) {
+																dispatch('submit', {prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+															}
 																}
 															}
 														}
@@ -2158,7 +2234,7 @@
 												</Tooltip>
 											</div>
 										{:else}
-											<div class=" flex items-center">
+											<div class="flex items-center pb-3">
 												<Tooltip
 													content={uploadPending
 														? $i18n.t('Waiting for upload...')
@@ -2207,6 +2283,49 @@
 					</form>
 				</div>
 			</div>
+		</div>
+	</div>
+	<div class="max-w-6xl mx-auto px-2.5 mb-10">
+		<div class="flex justify-left items-center gap-3 mb-3">
+			<button
+				type="button"
+				class="flex items-center gap-2 px-3 py-2 text-sm rounded-full border transition focus:outline-hidden cursor-pointer {deepResearchEnabled
+					? 'deep-research-button-enabled'
+					: 'deep-research-button-disabled'}"
+				on:click={() => {
+					deepResearchEnabled = !deepResearchEnabled;
+					if (deepResearchEnabled) {
+						selectedDataSources = [];
+					}
+				}}
+			>
+				Deep Research
+			</button>
+			<div class="w-px h-5 bg-gray-300 dark:bg-gray-600"></div>
+			<SelectableDropdown
+				buttonLabel="Report Type"
+				items={reportTypeOptions}
+				selectedValue={selectedReportOption}
+				isSelected={(id) => id === selectedReportOption}
+				onSelect={(id) => { selectedReportOption = id; showReportTypeDropdown = false; }}
+				bind:isOpen={showReportTypeDropdown}
+				reversed={!!history?.currentId}
+			/>
+			<SelectableDropdown
+				buttonLabel="Data Source"
+				items={dataSourceOptions}
+				selectedValue={selectedDataSources}
+				isSelected={(id) => selectedDataSources.includes(id)}
+				onSelect={(id) => {
+					const next = selectedDataSources.includes(id)
+						? selectedDataSources.filter((s) => s !== id)
+						: [...selectedDataSources, id];
+					if (validateDataSources(next)) selectedDataSources = next;
+				}}
+				bind:isOpen={showDataSourceDropdown}
+				reversed={!!history?.currentId}
+				icon={Database}
+			/>
 		</div>
 	</div>
 {/if}

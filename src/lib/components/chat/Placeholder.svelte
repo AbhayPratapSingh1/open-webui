@@ -3,8 +3,8 @@
 	import { marked } from 'marked';
 	import DOMPurify from 'dompurify';
 
-	import { onMount, getContext, tick, createEventDispatcher } from 'svelte';
-	import { blur, fade } from 'svelte/transition';
+	import { getContext, tick, createEventDispatcher } from 'svelte';
+	import { fade } from 'svelte/transition';
 
 	const dispatch = createEventDispatcher();
 
@@ -29,7 +29,6 @@
 	import MessageInput from './MessageInput.svelte';
 	import FolderPlaceholder from './Placeholder/FolderPlaceholder.svelte';
 	import FolderTitle from './Placeholder/FolderTitle.svelte';
-
 	const i18n = getContext('i18n');
 
 	export let createMessagePair: Function;
@@ -65,6 +64,9 @@
 	export let toolServers = [];
 
 	export let dragged = false;
+	export let selectedDataSources = ['data_mart'];
+	export let deepResearchEnabled = false;
+	export let selectedReportOption = 'report';
 
 	let models = [];
 	let selectedModelIdx = 0;
@@ -238,6 +240,9 @@
 						bind:atSelectedModel
 						bind:showCommands
 						bind:dragged
+						bind:selectedDataSources
+						bind:deepResearchEnabled
+						bind:selectedReportOption
 						{pendingOAuthTools}
 						{toolServers}
 						{stopResponse}
@@ -254,7 +259,6 @@
 			</div>
 		</div>
 	</div>
-
 	{#if $selectedFolder}
 		<div
 			class="mx-auto px-4 md:max-w-3xl md:px-6 font-primary min-h-62"
@@ -276,4 +280,5 @@
 			</div>
 		</div>
 	{/if}
+	
 </div>

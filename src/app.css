@@ -839,3 +839,13 @@ body {
 #note-content-container .ProseMirror {
 	padding-bottom: 2rem; /* space for the bottom toolbar */
 }
+
+
+
+.deep-research-button-enabled{
+	@apply border-blue-500 bg-blue-50 text-blue-600 dark:border-red-500 dark:bg-red-900/20 dark:text-red-400
+}
+
+.deep-research-button-disabled{
+	@apply border-gray-300 dark:border-gray-600 bg-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800
+}
