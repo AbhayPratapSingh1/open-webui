@@ -1192,7 +1192,7 @@ export const updateChatById = async (token: string, id: string, chat: object) =>
 };
 
 
-export const updateChatMetaById = async (token: string, id: string, meta: object) => {
+export const updateChatMetaById = async (token: string, id: string, meta: object, tabSessionId: string) => {
 	let error = null;
 
 	const res = await fetch(`${WEBUI_API_BASE_URL}/chats/${id}/meta`, {
@@ -1203,7 +1203,8 @@ export const updateChatMetaById = async (token: string, id: string, meta: object
 			...(token && { authorization: `Bearer ${token}` })
 		},
 		body: JSON.stringify({
-			meta: meta
+			meta: meta,
+			tab_session_id:tabSessionId
 		})
 	})
 		.then(async (res) => {

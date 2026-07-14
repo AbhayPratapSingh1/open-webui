@@ -1409,7 +1409,7 @@
 										
 										>
 										<span>Deep Research</span>
-										<button on:click={() => {
+										<button type="button" on:click={() => {
 											deepResearchEnabled = !deepResearchEnabled;
 											if (!deepResearchEnabled) selectedDataSources = [];
 										}}>x</button>
@@ -1421,6 +1421,7 @@
 								<!-- </div> -->
 								{#if selectedReportOption}
 									<button
+										type="button"
 										class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
 										on:click|stopPropagation={() => showReportTypeDropdown = !showReportTypeDropdown}
 										>{selectedReportLabel}</button
@@ -1431,6 +1432,7 @@
 									<div class="w-px h-4 bg-gray-300 dark:bg-gray-600 self-center" />
 									{#each selectedDataSourceLabels as label}
 										<button
+											type="button"
 											class="inline-flex items-center px-2 py-0.5 text-xs rounded-full border border-blue-300 dark:border-red-600 bg-blue-50 dark:bg-red-900/20 text-blue-600 dark:text-red-400"
 											on:click|stopPropagation={() => showDataSourceDropdown = !showDataSourceDropdown}
 											>{label}</button

@@ -42,6 +42,7 @@ from open_webui.utils.misc import get_message_list
 from open_webui.utils.models import get_all_models
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
+from open_webui.socket.main import sio
 
 log = logging.getLogger(__name__)
 
@@ -1984,15 +1985,20 @@ async def update_chat_meta_by_id(
     chat = await Chats.get_chat_by_id_and_user_id(id, user.id, db=db)
     if chat:
         updated_meta = {**chat.meta, **form_data.meta}
-
         chat = await Chats.update_chat_meta_data_by_id(id, updated_meta, db=db)
-        
-        await publish_event(
-            request,
-            EVENTS.CHAT_UPDATED,
-            actor=user,
-            subject_id=id,
-            data={'title': chat.title},
+
+        await sio.emit(
+            "events",
+            {
+                'chat_id': id,
+                'message_id': '',
+                'tab_session_id' : form_data.tab_session_id,
+                'data': {
+                    'type': 'chat:meta',
+                    'data': chat.meta
+                }
+            },
+            room=f'user:{user.id}' 
         )
         return ChatResponse(**chat.model_dump())
     else:

@@ -138,6 +138,7 @@ class ChatForm(BaseModel):
 
 class MetaForm(BaseModel):
     meta: dict
+    tab_session_id: str 
 
 
 class ChatImportForm(ChatForm):

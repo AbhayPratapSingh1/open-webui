@@ -81,9 +81,7 @@
 		getTagsById,
 		updateChatById,
 		updateChatFolderIdById,
-
 		updateChatMetaById
-
 	} from '$lib/apis/chats';
 	import { generateOpenAIChatCompletion } from '$lib/apis/openai';
 	import { processWeb, processWebSearch, processYoutubeVideo } from '$lib/apis/retrieval';
@@ -171,21 +169,28 @@
 	let deepResearchEnabled = false;
 	let selectedReportOption = 'report';
 
-
 	let debounceMetaTimer;
 	let _restoringFromMeta = true;
-	$: if ($chatId && !$temporaryChatEnabled &&  !_restoringFromMeta ) {
-		clearTimeout(debounceMetaTimer);
-		debounceMetaTimer = setTimeout(() => {
-			updateChatMetaById(localStorage.token, $chatId, {
-				dataSources: selectedDataSources,
-				deepResearchEnabled,
-				reportOption: selectedReportOption
-			});
-    	}, 500);
-	}
 
-	
+	let _lastSavedMeta = null;
+
+	const tabSessionId = crypto.randomUUID();
+	$: if ($chatId && !$temporaryChatEnabled && !_restoringFromMeta) {
+		const current = {
+			dataSources: selectedDataSources,
+			deepResearchEnabled,
+			reportOption: selectedReportOption
+		};
+
+		if (!_lastSavedMeta || JSON.stringify(current) !== JSON.stringify(_lastSavedMeta)) {
+			_lastSavedMeta = current;
+
+			clearTimeout(debounceMetaTimer);
+			debounceMetaTimer = setTimeout(() => {
+				updateChatMetaById(localStorage.token, $chatId, current, tabSessionId);
+			}, 500);
+		}
+	}
 
 	let showWebSearchConfirm = false;
 	let pendingWebSearchPrompt: string | null = null;
@@ -346,7 +351,11 @@
 			messageInput?.setText(data, async () => {
 				if (!($settings?.insertSuggestionPrompt ?? false)) {
 					await tick();
-					submitHandler({prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+					submitHandler({
+						prompt,
+						dataSources: selectedDataSources,
+						reportType: selectedReportOption
+					});
 				}
 			});
 		}
@@ -638,10 +647,20 @@
 			await tick();
 			let message = history.messages[event.message_id];
 
-			if (message) {
-				const type = event?.data?.type ?? null;
-				const data = event?.data?.data ?? null;
+			const type = event?.data?.type ?? null;
+			const data = event?.data?.data ?? null;
+			if (type === 'chat:meta') {
+				console.log({ eT: event.tab_session_id, tabSessionId });
 
+				if (event.tab_session_id === tabSessionId) return;
+				if (data.dataSources) selectedDataSources = data.dataSources;
+				if (data.reportOption) selectedReportOption = data.reportOption;
+				if (data.deepResearchEnabled !== undefined)
+					deepResearchEnabled = data.deepResearchEnabled;
+				return;
+			}
+
+			if (message) {
 				if (type === 'status') {
 					if (message?.statusHistory) {
 						message.statusHistory.push(data);
@@ -844,7 +863,11 @@
 			if (prompt !== '') {
 				if (isSameOrigin) {
 					await tick();
-					submitHandler({prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+					submitHandler({
+						prompt,
+						dataSources: selectedDataSources,
+						reportType: selectedReportOption
+					});
 				} else {
 					eventConfirmationInput = false;
 					eventConfirmationTitle = $i18n.t('Confirm Prompt from Embed');
@@ -852,7 +875,11 @@
 					eventCallback = async (confirmed: boolean) => {
 						if (confirmed) {
 							await tick();
-							submitHandler({prompt, dataSources: selectedDataSources, reportType: selectedReportOption});
+							submitHandler({
+								prompt,
+								dataSources: selectedDataSources,
+								reportType: selectedReportOption
+							});
 						}
 					};
 					showEventConfirmation = true;
@@ -877,7 +904,11 @@
 			if (event.data.text !== '') {
 				if (isSameOrigin) {
 					await tick();
-					submitHandler({prompt: event.data.text, dataSources: selectedDataSources, reportType: selectedReportOption});
+					submitHandler({
+						prompt: event.data.text,
+						dataSources: selectedDataSources,
+						reportType: selectedReportOption
+					});
 				} else {
 					eventConfirmationInput = false;
 					eventConfirmationTitle = $i18n.t('Confirm Prompt from Embed');
@@ -885,7 +916,11 @@
 					eventCallback = async (confirmed: boolean) => {
 						if (confirmed) {
 							await tick();
-							submitHandler({prompt: event.data.text, dataSources: selectedDataSources, reportType: selectedReportOption});
+							submitHandler({
+								prompt: event.data.text,
+								dataSources: selectedDataSources,
+								reportType: selectedReportOption
+							});
 						}
 					};
 					showEventConfirmation = true;
@@ -1585,7 +1620,11 @@
 						messageInput?.setText(query);
 					}
 					await tick();
-					submitHandler({prompt:query || '', dataSources: selectedDataSources, reportType: selectedReportOption});
+					submitHandler({
+						prompt: query || '',
+						dataSources: selectedDataSources,
+						reportType: selectedReportOption
+					});
 				}
 			}
 		} else if ($page.url.searchParams.get('q')) {
@@ -1595,7 +1634,11 @@
 			if (q) {
 				if (($page.url.searchParams.get('submit') ?? 'true') === 'true') {
 					await tick();
-					submitHandler({prompt:q, dataSources: selectedDataSources, reportType: selectedReportOption});
+					submitHandler({
+						prompt: q,
+						dataSources: selectedDataSources,
+						reportType: selectedReportOption
+					});
 				}
 			}
 		}
@@ -1620,9 +1663,14 @@
 			return null;
 		});
 
-		selectedDataSources = chat?.meta?.dataSources  ?? ['data_mart'];
+		selectedDataSources = chat?.meta?.dataSources ?? ['data_mart'];
 		deepResearchEnabled = chat?.meta?.deepResearchEnabled ?? false;
 		selectedReportOption = chat?.meta?.reportOption ?? 'report';
+		_lastSavedMeta = {
+			dataSources: selectedDataSources,
+			deepResearchEnabled,
+			reportOption: selectedReportOption
+		};
 		_restoringFromMeta = false;
 
 		if (chat) {
@@ -1778,7 +1826,14 @@
 				return rest;
 			});
 
-			await submitPrompt({userPrompt:combinedPrompt, dataSources: selectedDataSources, reportType: selectedReportOption}, combinedFiles);
+			await submitPrompt(
+				{
+					userPrompt: combinedPrompt,
+					dataSources: selectedDataSources,
+					reportType: selectedReportOption
+				},
+				combinedFiles
+			);
 		} finally {
 			processingQueueChats.delete(targetChatId);
 		}
@@ -2102,8 +2157,10 @@
 	// Chat functions
 	//////////////////////////
 
-	const submitPrompt = async ({userPrompt: inputContent, dataSources, reportType}, inputFiles) => {
-		
+	const submitPrompt = async (
+		{ userPrompt: inputContent, dataSources, reportType },
+		inputFiles
+	) => {
 		const _files = structuredClone(inputFiles);
 
 		chatFiles.push(
@@ -2154,7 +2211,10 @@
 		await sendMessage(history, userMessageId);
 	};
 
-	const submitHandler = async ({prompt: userPrompt, dataSources, reportType}, { _raw = false } = {}) => {
+	const submitHandler = async (
+		{ prompt: userPrompt, dataSources, reportType },
+		{ _raw = false } = {}
+	) => {
 		console.log('submitHandler', userPrompt, $chatId);
 
 		const _selectedModels = selectedModels.map((modelId) =>
@@ -2221,7 +2281,10 @@
 				const _files = structuredClone(files);
 				chatRequestQueues.update((q) => ({
 					...q,
-					[$chatId]: [...(q[$chatId] ?? []), { id: uuidv4(), prompt: userPrompt, files: _files, dataSources, reportType }]
+					[$chatId]: [
+						...(q[$chatId] ?? []),
+						{ id: uuidv4(), prompt: userPrompt, files: _files, dataSources, reportType }
+					]
 				}));
 				// Clear input
 				messageInput?.setText('');
@@ -2251,7 +2314,7 @@
 		const _files = structuredClone(files);
 		files = [];
 		messageInput?.setText('');
-		await submitPrompt({userPrompt, dataSources, reportType}, _files);
+		await submitPrompt({ userPrompt, dataSources, reportType }, _files);
 	};
 
 	const sendMessage = async (
@@ -2699,6 +2762,7 @@
 							});
 						}
 					}
+					 _restoringFromMeta = false; 
 				}
 			}
 		}
@@ -3082,7 +3146,11 @@
 		webSearchConfirmed = true;
 
 		if (userPrompt !== null) {
-			await submitHandler({prompt:userPrompt || '', dataSources: selectedDataSources, reportType: selectedReportOption});
+			await submitHandler({
+				prompt: userPrompt || '',
+				dataSources: selectedDataSources,
+				reportType: selectedReportOption
+			});
 		} else {
 			webSearchEnabled = true;
 		}
@@ -3360,7 +3428,14 @@
 												}));
 												await stopResponse(false);
 												await tick();
-												await submitPrompt({userPrompt:item.prompt, dataSources: selectedDataSources, reportType: selectedReportOption}, item.files);
+												await submitPrompt(
+													{
+														userPrompt: item.prompt,
+														dataSources: selectedDataSources,
+														reportType: selectedReportOption
+													},
+													item.files
+												);
 											}
 										}}
 										onQueueEdit={(id) => {
